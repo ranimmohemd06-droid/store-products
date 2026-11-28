@@ -15,20 +15,33 @@ const Products = () => {
   const category = searchParams.get('category') || 'all'
 
   useEffect(() => {
-    async function fetchProducts() {
-      try {
-        const res = await fetch(API)
+    
+async function fetchProducts() {
+  try {
+    setLoading(true)
+    setError(null)
 
-        if (!res.ok) throw new Error('Failed to fetch products')
+    const res = await fetch(API)
 
-        const data = await res.json()
-        setProducts(data)
-      } catch (err) {
-        setError(err.message)
-      } finally {
-        setLoading(false)
-      }
+    console.log('Response status:', res.status)
+
+    if (!res.ok) {
+      throw new Error(`Failed to fetch products: ${res.status}`)
     }
+
+    const data = await res.json()
+
+    console.log('Products received:', data)
+
+    setProducts(data)
+  } catch (err) {
+    console.error('Fetch Error:', err)
+    setError(err.message)
+  } finally {
+    setLoading(false)
+  }
+}
+
 
     async function fetchCategories() {
       try {
